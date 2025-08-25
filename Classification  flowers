@@ -1,0 +1,36 @@
+# Paso 1: Importar librerías
+import pandas as pd
+import numpy as np
+from sklearn.datasets import load_iris
+from sklearn.ensemble import RandomForestClassifier
+import ipywidgets as widgets
+from IPython.display import display, Markdown
+
+# Paso 2: Cargar datos y entrenar modelo
+iris = load_iris()
+X = iris.data
+y = iris.target
+model = RandomForestClassifier()
+model.fit(X, y)
+
+# Paso 3: Crear sliders para entrada de usuario
+sl_sepal_length = widgets.FloatSlider(value=5.0, min=4.0, max=8.0, step=0.1, description='Sepal Length')
+sl_sepal_width  = widgets.FloatSlider(value=3.0, min=2.0, max=4.5, step=0.1, description='Sepal Width')
+sl_petal_length = widgets.FloatSlider(value=1.5, min=1.0, max=7.0, step=0.1, description='Petal Length')
+sl_petal_width  = widgets.FloatSlider(value=0.2, min=0.1, max=2.5, step=0.1, description='Petal Width')
+
+# Paso 4: Función para hacer predicción
+def predecir_flor(change=None):
+    entrada = np.array([[sl_sepal_length.value, sl_sepal_width.value,
+                         sl_petal_length.value, sl_petal_width.value]])
+    pred = model.predict(entrada)[0]
+    especie = iris.target_names[pred]
+    display(Markdown(f"###  Predicción: **{especie}**"))
+
+# Paso 5: Mostrar interfaz
+for slider in [sl_sepal_length, sl_sepal_width, sl_petal_length, sl_petal_width]:
+    slider.observe(predecir_flor, names='value')
+    display(slider)
+
+# Mostrar predicción inicial
+predecir_flor()
